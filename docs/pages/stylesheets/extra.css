@@ -1,0 +1,15 @@
+[data-md-color-scheme="default"] {
+  --md-footer-bg-color: #f5f6fa;
+  --md-footer-bg-color--dark: #eceef4;
+  --md-footer-fg-color: #111827;
+  --md-footer-fg-color--light: #4b5563;
+  --md-footer-fg-color--lighter: #6b7280;
+}
+
+[data-md-color-scheme="default"] .md-footer {
+  border-top: 1px solid #e5e7eb;
+}
+
+.md-header__title {
+  visibility: hidden;
+}

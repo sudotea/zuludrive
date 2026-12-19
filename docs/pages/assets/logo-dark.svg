@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 20 288 98" width="235" height="80" role="img" aria-label="ZuluDrive">
+  <title>ZuluDrive</title>
+  <path d="M55.57 100.00L4.25 100.00L4.25 89.79L37.01 45.41L7.96 45.41L7.96 34.13L53.56 34.13L53.56 44.14L20.80 88.72L55.57 88.72L55.57 100.00ZM72.96 100.00L72.96 85.11L87.07 85.11L87.07 100.00L72.96 100.00ZM72.96 61.91L72.96 47.02L87.07 47.02L87.07 61.91L72.96 61.91Z" fill="#e8eaee"/>
+  <path d="M104.37 100.98L144.45 27.54L155.59 27.54L115.69 100.98L104.37 100.98ZM154.38 100.98L194.46 27.54L205.60 27.54L165.70 100.98L154.38 100.98Z" fill="#8b93f9"/>
+  <path transform="translate(15 0)" d="M199.79 110.74L199.79 106.05L260.24 106.05L260.24 110.74L199.79 110.74Z" fill="#8b93f9">
+    <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.5;0.5;1" dur="1.1s" repeatCount="indefinite"/>
+  </path>
+</svg>

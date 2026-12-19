@@ -1,0 +1,89 @@
+site_name: ZuluDrive
+site_description: A self-hosted file drive with previews, editing, sharing and search.
+site_url: https://sudotea.github.io/zuludrive/
+repo_url: https://github.com/sudotea/zuludrive
+repo_name: sudotea/zuludrive
+edit_uri: edit/main/docs/pages/
+copyright: ZuluDrive
+
+docs_dir: pages
+site_dir: ../site
+
+theme:
+  name: material
+  logo: assets/icon.svg
+  favicon: assets/favicon.svg
+  icon:
+    repo: fontawesome/brands/github
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - navigation.instant
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+    - content.action.edit
+    - toc.follow
+
+extra_css:
+  - stylesheets/extra.css
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+
+plugins:
+  - search
+
+nav:
+  - Home: index.md
+  - Getting started:
+      - Install with Docker: getting-started/docker.md
+      - Run from source: getting-started/from-source.md
+      - First steps: getting-started/first-steps.md
+  - Configuration:
+      - How settings work: configuration/index.md
+      - Environment variables: configuration/environment.md
+      - Database: configuration/database.md
+      - File storage: configuration/storage.md
+      - Email: configuration/email.md
+      - Sign-in: configuration/sign-in.md
+  - Using ZuluDrive:
+      - Features: guide/features.md
+      - Search: guide/search.md
+      - Sharing: guide/sharing.md
+      - SFTP and WebDAV: guide/remote-access.md
+  - Running a server:
+      - Deployment: operations/deployment.md
+      - Office editing: operations/office.md
+      - Backups and restore: operations/backups.md
+      - Command line: operations/command-line.md
+      - Virus scanning: operations/virus-scanning.md
+  - Development: development.md
