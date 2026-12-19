@@ -48,7 +48,7 @@ jobs:
         run: |
           mkdir -p "packages/$PACKAGE"
           cp server/target/release/zuludrive "packages/$PACKAGE/"
-          cp server/zuludrive.example.toml .env.example README.md "packages/$PACKAGE/"
+          cp server/zuludrive.example.toml .env.example README.md LICENSE "packages/$PACKAGE/"
           tar -czf "packages/$PACKAGE.tar.gz" -C packages "$PACKAGE"
           rm -rf "packages/$PACKAGE"
           ls -la packages
