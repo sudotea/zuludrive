@@ -11,6 +11,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/version-0.1.0-4f46e5" alt="Version 0.1.0">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-4f46e5" alt="License AGPL-3.0"></a>
   <img src="https://img.shields.io/badge/self--hosted-yes-4f46e5" alt="Self-hosted">
   <img src="https://img.shields.io/badge/Rust-stable-000000?logo=rust&logoColor=white" alt="Rust">
   <img src="https://img.shields.io/badge/axum-Tokio-000000" alt="axum and Tokio">
@@ -35,6 +36,7 @@ Full documentation: [sudotea.github.io/zuludrive](https://sudotea.github.io/zulu
 - [Database](#database)
 - [Data and backups](#data-and-backups)
 - [Deployment](#deployment)
+- [License](#license)
 
 ## Features
 
@@ -193,3 +195,7 @@ Set up scheduled backups in the admin panel under Maintenance. With PostgreSQL, 
 
 - Put ZuluDrive behind a reverse proxy with HTTPS and add the proxy to `trusted_proxies`
 - Set `ZULUDRIVE_PUBLIC_URL` to the address people use
+
+## License
+
+ZuluDrive is licensed under the [GNU Affero General Public License v3.0](LICENSE). You can use, change and share it, including commercially. If you run a changed version for other people over a network, you must offer them its source code under the same license.
