@@ -45,7 +45,7 @@ Pull requests are checked for comments and emojis by the code rules workflow.
 
 | Workflow | When | What |
 | --- | --- | --- |
-| `ci.yml` | Pushes to `main` and pull requests | Type checks and builds the web app; checks, tests and lints the server; starts the server on PostgreSQL |
+| `ci.yml` | Pushes to `main` and pull requests | Type checks and builds the web app; checks, tests and lints the server |
 | `code-rules.yml` | Pull requests | Rejects code comments and emojis in changed lines |
 | `docs.yml` | Pushes to `main` and pull requests that change the docs | Builds this site and publishes it to GitHub Pages |
 | `docker-publish.yml` | Pushes to `main`, tags and releases | Builds the image for amd64 and arm64 and publishes it to the GitHub container registry |
