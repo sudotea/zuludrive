@@ -7,7 +7,7 @@
 
 <h1 align="center">ZuluDrive</h1>
 
-<p align="center">A self-hosted file drive. One Rust binary serves the API and the web app, keeps its data in SQLite or PostgreSQL and stores files on local disk or any S3-compatible service.</p>
+<p align="center">Your own private cloud drive, on your own server. ZuluDrive is a single program with the web app built in. It works with SQLite or PostgreSQL, and keeps your files on local disk or any S3-compatible storage.</p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/version-0.1.0-4f46e5" alt="Version 0.1.0">
