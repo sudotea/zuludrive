@@ -1,0 +1,13 @@
+bind_address = "127.0.0.1:8080"
+data_dir = "data"
+log_level = "info"
+
+public_url = "https://drive.example.com"
+trusted_proxies = ["127.0.0.1", "10.0.0.0/8"]
+
+session_idle_timeout_minutes = 10080
+session_absolute_timeout_days = 30
+
+[database]
+url = ""
+max_connections = 10

@@ -1,0 +1,7 @@
+{% extends "email/layout.html" %}
+{% import "email/parts.html" as parts %}
+{% block content %}
+{% call parts::heading("Email works") %}
+{% call parts::paragraph(intro) %}
+{% call parts::note("You can see every email the server sends in the admin panel under Monitoring, Mail log.") %}
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "email/layout.html" %}
+{% import "email/parts.html" as parts %}
+{% block content %}
+{% call parts::heading(heading) %}
+{% if !body.is_empty() %}
+{% call parts::paragraph(body) %}
+{% endif %}
+{% if let Some(url) = action_url %}
+{% call parts::button("Open", url, accent) %}
+{% endif %}
+{% endblock %}

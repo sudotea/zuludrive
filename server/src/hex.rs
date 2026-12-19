@@ -1,0 +1,13 @@
+pub fn to_hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn encodes_lowercase_hex() {
+        assert_eq!(to_hex(&[0x00, 0xab, 0xff]), "00abff");
+    }
+}

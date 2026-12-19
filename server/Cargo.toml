@@ -1,0 +1,64 @@
+[package]
+name = "zuludrive"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+anyhow = "1"
+argon2 = "0.5"
+askama = "0.14"
+async_zip = { version = "0.0.17", features = ["tokio"] }
+axum = { version = "0.8", features = ["ws"] }
+axum-extra = { version = "0.10", features = ["cookie"] }
+base64 = "0.22"
+chacha20poly1305 = "0.10"
+clap = { version = "4", features = ["derive", "env"] }
+data-encoding = "2"
+dotenvy = "0.15"
+figment = { version = "0.10", features = ["toml", "env"] }
+flate2 = "1"
+futures-util = { version = "0.3", features = ["io"] }
+hayro = "0.10"
+heifer = { version = "1", default-features = false, features = ["heic", "avif"] }
+hmac = "0.12"
+image = { version = "0.25", default-features = false, features = ["bmp", "gif", "jpeg", "png", "tiff", "webp"] }
+ipnet = "2"
+lettre = { version = "0.11", default-features = false, features = ["builder", "hostname", "smtp-transport", "tokio1", "tokio1-rustls-tls"] }
+lofty = "0.22"
+mime_guess = "2"
+nix = { version = "0.29", features = ["fs"] }
+object_store = { version = "0.12", features = ["aws"] }
+openidconnect = "4"
+pdf-extract = "0.9"
+percent-encoding = "2"
+qrcode = { version = "0.14", default-features = false, features = ["svg"] }
+rand = "0.9"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "multipart"] }
+rpassword = "7"
+russh = "0.66"
+russh-sftp = "4"
+rust-embed = { version = "8", features = ["mime-guess"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sevenz-rust2 = { version = "0.28", default-features = false }
+sha1 = "0.10"
+sha2 = "0.10"
+sqlx = { version = "0.8", features = ["runtime-tokio", "tls-rustls", "any", "sqlite", "postgres", "migrate", "macros"] }
+tar = "0.4"
+thiserror = "2"
+time = { version = "0.3", features = ["formatting"] }
+jiff = { version = "0.2", features = ["tzdb-bundle-always"] }
+tokio = { version = "1", features = ["full"] }
+tokio-util = { version = "0.7", features = ["io", "compat"] }
+tower-http = { version = "0.6", features = ["trace"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+unicode-normalization = "0.1"
+url = "2"
+uuid = { version = "1", features = ["v7"] }
+utoipa = "5"
+webauthn-rs = { version = "0.5", features = ["conditional-ui"] }
+zip = { version = "2", default-features = false, features = ["deflate"] }
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
