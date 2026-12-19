@@ -1,0 +1,48 @@
+services:
+  zuludrive:
+    build:
+      context: .
+      target: runtime-full
+    image: zuludrive:latest
+    container_name: zuludrive
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+      - "2222:2222"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      ZULUDRIVE_LOG_LEVEL: info
+    volumes:
+      - zuludrive-data:/data
+
+  # postgres:
+  #   image: postgres:17
+  #   container_name: zuludrive-postgres
+  #   restart: unless-stopped
+  #   profiles:
+  #     - postgres
+  #   environment:
+  #     POSTGRES_USER: zuludrive
+  #     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+  #     POSTGRES_DB: zuludrive
+  #   volumes:
+  #     - zuludrive-postgres:/var/lib/postgresql/data
+
+  collabora:
+    image: collabora/code:latest
+    container_name: zuludrive-collabora
+    restart: unless-stopped
+    ports:
+      - "9980:9980"
+    cap_add:
+      - MKNOD
+    environment:
+      aliasgroup1: ${ZULUDRIVE_PUBLIC_URL:-http://localhost:8080}
+      extra_params: ${COLLABORA_EXTRA_PARAMS:---o:ssl.enable=false}
+      dictionaries: ${COLLABORA_DICTIONARIES:-en_US}
+
+volumes:
+  zuludrive-data:
+  # zuludrive-postgres:
