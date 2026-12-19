@@ -4,7 +4,8 @@
     "title": "ZuluDrive API",
     "description": "HTTP API used by the ZuluDrive web app. Changes need the X-CSRF-Token header from the session response.",
     "license": {
-      "name": ""
+      "name": "AGPL-3.0-only",
+      "identifier": "AGPL-3.0-only"
     },
     "version": "0.1.0"
   },
