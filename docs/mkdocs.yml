@@ -4,7 +4,7 @@ site_url: https://sudotea.github.io/zuludrive/
 repo_url: https://github.com/sudotea/zuludrive
 repo_name: sudotea/zuludrive
 edit_uri: edit/main/docs/pages/
-copyright: ZuluDrive
+copyright: ZuluDrive, licensed under AGPL-3.0
 
 docs_dir: pages
 site_dir: ../site
@@ -86,4 +86,5 @@ nav:
       - Backups and restore: operations/backups.md
       - Command line: operations/command-line.md
       - Virus scanning: operations/virus-scanning.md
+      - Performance: operations/performance.md
   - Development: development.md

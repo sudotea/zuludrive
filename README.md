@@ -29,6 +29,7 @@ Full documentation: [sudotea.github.io/zuludrive](https://sudotea.github.io/zulu
 ## Contents
 
 - [Features](#features)
+- [Performance](#performance)
 - [Work in progress](#work-in-progress)
 - [Quick start](#quick-start)
 - [Run from source](#run-from-source)
@@ -95,6 +96,22 @@ Full documentation: [sudotea.github.io/zuludrive](https://sudotea.github.io/zulu
 
 - SFTP and WebDAV
 - Works with browser page translation; file names, paths, dates and sizes are left as they are
+
+## Performance
+
+One run over WebDAV on 2026-12-19, on a laptop with an Intel Core i5-1335U and 16 GB of memory. Every system had the same two processor cores and was tested alone. Figures are medians.
+
+| | ZuluDrive | Nextcloud | ownCloud | Seafile |
+| --- | ---: | ---: | ---: | ---: |
+| Memory when idle | 15 MB | 119 MB | 279 MB | 549 MB |
+| Time to start | 0.3 s | 0.9 s | 1.1 s | 4.2 s |
+| Upload, one 256 MiB file | 855 MB/s | 383 MB/s | 319 MB/s | 299 MB/s |
+| Download, one 256 MiB file | 567 MB/s | 828 MB/s | 826 MB/s | 943 MB/s |
+| Upload, 200 small files | 657 files/s | 23 files/s | 35 files/s | 29 files/s |
+| List a folder of 200 files | 3.1 ms | 27 ms | 43 ms | 20 ms |
+| Docker images, total | 1.55 GB | 2.63 GB | 0.32 GB | 2.79 GB |
+
+ZuluDrive was slowest at downloading one large file. Seafile and Nextcloud are mostly used through their own apps, which this does not test. Method, versions and limits: [Performance](https://sudotea.github.io/zuludrive/operations/performance/).
 
 ## Work in progress
 

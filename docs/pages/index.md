@@ -5,7 +5,7 @@
 
 # ZuluDrive
 
-ZuluDrive is a self-hosted file drive. One Rust program serves the API and the web app, keeps its data in SQLite or PostgreSQL and stores files on local disk or any S3-compatible service.
+Your own private cloud drive, on your own server. ZuluDrive is a single program with the web app built in. It works with SQLite or PostgreSQL, and keeps your files on local disk or any S3-compatible storage.
 
 ## What you get
 
@@ -38,3 +38,7 @@ ZuluDrive is a self-hosted file drive. One Rust program serves the API and the w
     Put ZuluDrive on the internet safely.
 
 </div>
+
+## License
+
+ZuluDrive is free software under the [GNU Affero General Public License v3.0](https://github.com/sudotea/zuludrive/blob/main/LICENSE).
