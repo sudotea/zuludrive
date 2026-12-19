@@ -1,0 +1,106 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Type check
+        run: bun run check
+
+      - name: Build
+        run: bun run build
+
+  server:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up the build
+        uses: ./.github/actions/setup
+        with:
+          cache-name: ci-linux
+
+      - name: Build the web app
+        run: bun run build
+
+      - name: Check
+        run: cargo check --manifest-path server/Cargo.toml
+
+      - name: Test
+        run: cargo test --manifest-path server/Cargo.toml
+
+      - name: Clippy
+        run: cargo clippy --manifest-path server/Cargo.toml -- -D warnings
+        continue-on-error: true
+
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: zuludrive
+          POSTGRES_PASSWORD: zuludrive
+          POSTGRES_DB: zuludrive
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U zuludrive"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up the build
+        uses: ./.github/actions/setup
+        with:
+          cache-name: ci-postgres
+
+      - name: Build the web app
+        run: bun run build
+
+      - name: Build the server
+        run: cargo build --manifest-path server/Cargo.toml
+
+      - name: Start the server on PostgreSQL
+        env:
+          ZULUDRIVE_DATABASE__URL: postgres://zuludrive:zuludrive@localhost:5432/zuludrive
+          ZULUDRIVE_DATA_DIR: ${{ runner.temp }}/zuludrive-data
+        run: |
+          server/target/debug/zuludrive serve > "$RUNNER_TEMP/zuludrive.log" 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:8080/healthz; then
+              exit 0
+            fi
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/zuludrive.log"
+          exit 1

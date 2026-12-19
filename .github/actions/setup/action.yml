@@ -1,0 +1,40 @@
+name: Set up the server build
+description: Installs the tools and dependencies needed to build the web app and the server
+
+inputs:
+  cache-name:
+    description: Name that keeps this build's cache apart from the others
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Install Linux libraries
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y pkg-config libssl-dev
+
+    - name: Set up Bun
+      uses: oven-sh/setup-bun@v2
+      with:
+        bun-version: latest
+
+    - name: Set up Rust
+      uses: dtolnay/rust-toolchain@stable
+      with:
+        components: clippy
+
+    - name: Cache Cargo
+      uses: actions/cache@v6
+      with:
+        path: |
+          ~/.cargo/registry
+          ~/.cargo/git
+          server/target
+        key: ${{ inputs.cache-name }}-${{ hashFiles('server/Cargo.lock') }}
+        restore-keys: ${{ inputs.cache-name }}-
+
+    - name: Install web dependencies
+      shell: bash
+      run: bun install --frozen-lockfile

@@ -1,0 +1,84 @@
+name: Build Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x86_64
+            runner: ubuntu-latest
+          - name: linux-aarch64
+            runner: ubuntu-24.04-arm
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up the build
+        uses: ./.github/actions/setup
+        with:
+          cache-name: release-${{ matrix.name }}
+
+      - name: Build the web app
+        run: bun run build
+
+      - name: Build the server
+        run: cargo build --release --manifest-path server/Cargo.toml
+
+      - name: Collect the package
+        shell: bash
+        env:
+          PACKAGE: zuludrive-${{ matrix.name }}
+        run: |
+          mkdir -p "packages/$PACKAGE"
+          cp server/target/release/zuludrive "packages/$PACKAGE/"
+          cp server/zuludrive.example.toml .env.example README.md "packages/$PACKAGE/"
+          tar -czf "packages/$PACKAGE.tar.gz" -C packages "$PACKAGE"
+          rm -rf "packages/$PACKAGE"
+          ls -la packages
+
+      - name: Upload the package
+        uses: actions/upload-artifact@v7
+        with:
+          name: zuludrive-${{ matrix.name }}
+          path: packages/*
+          if-no-files-found: error
+
+  release:
+    name: Draft release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Download packages
+        uses: actions/download-artifact@v8
+        with:
+          path: packages
+          pattern: zuludrive-*
+          merge-multiple: true
+
+      - name: Create draft release
+        uses: softprops/action-gh-release@v3
+        with:
+          draft: true
+          files: packages/*
+          fail_on_unmatched_files: true
