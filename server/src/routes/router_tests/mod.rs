@@ -1,6 +1,7 @@
 mod access;
 mod comments;
 mod files;
+mod group_trash;
 mod harness;
 mod passkeys;
 mod people;

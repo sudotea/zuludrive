@@ -15,6 +15,7 @@ pub struct GroupSummary {
     pub icon: String,
     pub color: String,
     pub description: String,
+    pub trash_retention_days: Option<i64>,
 }
 
 #[derive(Debug, Clone, sqlx::FromRow)]
@@ -75,7 +76,7 @@ pub async fn list_for_user<'e, E: AnyExecutor<'e>>(executor: E, user_id: &str) -
     sqlx::query_as::<_, GroupSummary>(
         "SELECT g.id, g.name, m.role, \
          (SELECT COUNT(*) FROM group_members counted WHERE counted.group_id = g.id) AS member_count, \
-         g.created_at, g.icon, g.color, g.description \
+         g.created_at, g.icon, g.color, g.description, g.trash_retention_days \
          FROM user_groups g JOIN group_members m ON m.group_id = g.id \
          WHERE m.user_id = $1 ORDER BY LOWER(g.name)",
     )
@@ -143,6 +144,21 @@ pub async fn update<'e, E: AnyExecutor<'e>>(
         .bind(appearance.description)
         .bind(appearance.icon)
         .bind(appearance.color)
+        .bind(updated_at)
+        .bind(group_id)
+        .execute(executor)
+        .await?;
+    Ok(())
+}
+
+pub async fn set_trash_retention<'e, E: AnyExecutor<'e>>(
+    executor: E,
+    group_id: &str,
+    retention_days: Option<i64>,
+    updated_at: i64,
+) -> sqlx::Result<()> {
+    sqlx::query("UPDATE user_groups SET trash_retention_days = $1, updated_at = $2 WHERE id = $3")
+        .bind(retention_days)
         .bind(updated_at)
         .bind(group_id)
         .execute(executor)

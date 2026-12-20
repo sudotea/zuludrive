@@ -4,6 +4,7 @@
 	import { page } from '$app/state';
 	import IconChartPie from '~icons/ph/chart-pie-slice';
 	import IconInfo from '~icons/ph/info';
+	import IconTrash from '~icons/ph/trash';
 	import IconUsers from '~icons/ph/users-three';
 	import { errorMessage } from '$lib/api/client';
 	import { fetchGroups, type Group } from '$lib/api/people';
@@ -14,15 +15,17 @@
 	import GroupGeneralSection from './GroupGeneralSection.svelte';
 	import GroupMembersSection from './GroupMembersSection.svelte';
 	import GroupStorageSection from './GroupStorageSection.svelte';
+	import GroupTrashSection from './GroupTrashSection.svelte';
 
 	let { groupId }: { groupId: string } = $props();
 
-	type SectionId = 'general' | 'members' | 'storage';
+	type SectionId = 'general' | 'members' | 'storage' | 'trash';
 
 	const sections = [
 		{ id: 'general', label: 'General', icon: IconInfo, description: 'Name, description, icon and color' },
 		{ id: 'members', label: 'Members', icon: IconUsers, description: 'Who is in this group and what they can do' },
-		{ id: 'storage', label: 'Storage', icon: IconChartPie, description: 'How much space the group folder uses' }
+		{ id: 'storage', label: 'Storage', icon: IconChartPie, description: 'How much space the group folder uses' },
+		{ id: 'trash', label: 'Trash', icon: IconTrash, description: 'What happens to files deleted from this group' }
 	] satisfies { id: SectionId; label: string; icon: typeof IconInfo; description: string }[];
 
 	let group = $state<Group | null>(null);
@@ -61,7 +64,9 @@
 		<GroupGeneralSection {group} onchanged={load} />
 	{:else if activeSection === 'members'}
 		<GroupMembersSection {group} onchanged={load} />
-	{:else}
+	{:else if activeSection === 'storage'}
 		<GroupStorageSection {group} />
+	{:else}
+		<GroupTrashSection {group} onchanged={load} />
 	{/if}
 </SectionedPage>

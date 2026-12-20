@@ -1,7 +1,8 @@
 use crate::clock::now_unix;
+use crate::db::groups::{self, ROLE_MANAGER};
 use crate::db::{Database, nodes, versions};
 use crate::error::{AppError, AppResult};
-use crate::models::node::Node;
+use crate::models::node::{Node, Owner};
 use crate::models::user::User;
 use crate::services::files::access::{self, Access, FolderLocation};
 use crate::services::files::naming::{NamePlan, OnConflict, map_unique_violation, plan_name};
@@ -73,8 +74,21 @@ pub async fn delete_permanently(
     node_id: &str,
 ) -> AppResult<Node> {
     let node = access::load_node_in_any_state(database, user, node_id, Access::Edit).await?;
+    ensure_may_erase(database, user, &node).await?;
     erase_subtree(database, blob_store, &node.id).await?;
     Ok(node)
+}
+
+async fn ensure_may_erase(database: &Database, user: &User, node: &Node) -> AppResult<()> {
+    let Owner::Group(group_id) = node.owner() else {
+        return Ok(());
+    };
+    let role = groups::member_role(&database.reader, &group_id, &user.id).await?;
+    if role.as_deref() == Some(ROLE_MANAGER) {
+        Ok(())
+    } else {
+        Err(AppError::Forbidden("Only group managers can delete group files forever".to_string()))
+    }
 }
 
 pub async fn erase_subtree(database: &Database, blob_store: &BlobStore, node_id: &str) -> AppResult<()> {

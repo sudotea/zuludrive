@@ -18,6 +18,7 @@ pub mod actions {
     pub const GRANT_REMOVED: &str = "grant.removed";
     pub const GROUP_CREATED: &str = "group.created";
     pub const GROUP_DELETED: &str = "group.deleted";
+    pub const GROUP_TRASH_EMPTIED: &str = "group.trash_emptied";
     pub const GROUP_MEMBERS_CHANGED: &str = "group.members_changed";
     pub const TWO_FACTOR_ENABLED: &str = "two_factor.enabled";
     pub const TWO_FACTOR_DISABLED: &str = "two_factor.disabled";

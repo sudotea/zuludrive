@@ -78,6 +78,17 @@ export function deleteGroup(groupId: string): Promise<void> {
 	return apiRequest<void>(`/groups/${encodeURIComponent(groupId)}`, { method: 'DELETE' });
 }
 
+export function emptyGroupTrash(groupId: string): Promise<{ deleted: number }> {
+	return apiRequest<{ deleted: number }>(`/groups/${encodeURIComponent(groupId)}/trash`, { method: 'DELETE' });
+}
+
+export function saveGroupTrashRetention(groupId: string, retentionDays: number | null): Promise<Group> {
+	return apiRequest<Group>(`/groups/${encodeURIComponent(groupId)}/trash/settings`, {
+		method: 'PUT',
+		body: { retention_days: retentionDays }
+	});
+}
+
 export function fetchGroupMembers(groupId: string): Promise<GroupMember[]> {
 	return apiRequest<GroupMember[]>(`/groups/${encodeURIComponent(groupId)}/members`);
 }

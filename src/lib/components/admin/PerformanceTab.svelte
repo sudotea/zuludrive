@@ -18,6 +18,7 @@
 	import StatTile from './StatTile.svelte';
 
 	const REFRESH_INTERVAL_MS = 30_000;
+	const SMALLEST_SPEED_SCALE = 1000;
 	const RANGES: { value: PerformanceRange; label: string }[] = [
 		{ value: 'hour', label: '1H' },
 		{ value: 'six_hours', label: '6H' },
@@ -68,8 +69,15 @@
 	const formatMilliseconds = (value: number) => `${value < 10 ? value.toFixed(1) : Math.round(value)} ms`;
 	const formatPercent = (value: number) => `${value.toFixed(value < 10 ? 1 : 0)}%`;
 	const formatBytesValue = (value: number) => formatBytes(Math.round(value));
+	const formatSpeed = (value: number) => `${formatBytesValue(value)}/s`;
 
 	const latest = $derived(series.findLast((point) => point.requests > 0 || point.cpu_percent !== null));
+
+	const latestNetwork = $derived(series.findLast((point) => point.network_sent_per_second != null));
+
+	function networkHeadline(speed: number | null | undefined, total: number): string {
+		return speed != null ? `${formatSpeed(speed)}, ${formatBytes(total)} total` : 'No data';
+	}
 
 	const charts = $derived([
 		{
@@ -103,10 +111,30 @@
 			headline: current?.process_memory_bytes != null ? formatBytes(current.process_memory_bytes) : 'No data'
 		},
 		{
-			title: 'Data sent',
+			title: 'Sent by web requests',
 			points: pointsOf((point) => point.bytes_sent),
 			format: formatBytesValue,
 			headline: formatBytes(series.reduce((sum, point) => sum + point.bytes_sent, 0))
+		},
+		{
+			title: 'Network received',
+			points: pointsOf((point) => point.network_received_per_second ?? null),
+			format: formatSpeed,
+			headline: networkHeadline(
+				latestNetwork?.network_received_per_second,
+				series.reduce((sum, point) => sum + point.network_received_bytes, 0)
+			),
+			minimumMax: SMALLEST_SPEED_SCALE
+		},
+		{
+			title: 'Network sent',
+			points: pointsOf((point) => point.network_sent_per_second ?? null),
+			format: formatSpeed,
+			headline: networkHeadline(
+				latestNetwork?.network_sent_per_second,
+				series.reduce((sum, point) => sum + point.network_sent_bytes, 0)
+			),
+			minimumMax: SMALLEST_SPEED_SCALE
 		}
 	]);
 </script>
@@ -232,6 +260,8 @@
 						<th class="px-2.5 py-1.5 text-right font-medium">CPU</th>
 						<th class="px-2.5 py-1.5 text-right font-medium">Memory</th>
 						<th class="px-2.5 py-1.5 text-right font-medium">Sent</th>
+						<th class="px-2.5 py-1.5 text-right font-medium">Net in</th>
+						<th class="px-2.5 py-1.5 text-right font-medium">Net out</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -244,12 +274,18 @@
 							<td class="px-2.5 py-1 text-right">{point.cpu_percent != null ? formatPercent(point.cpu_percent) : '-'}</td>
 							<td class="px-2.5 py-1 text-right">{point.memory_bytes != null ? formatBytes(point.memory_bytes) : '-'}</td>
 							<td class="px-2.5 py-1 text-right">{formatBytes(point.bytes_sent)}</td>
+							<td class="px-2.5 py-1 text-right">{point.network_received_per_second != null ? formatSpeed(point.network_received_per_second) : '-'}</td>
+							<td class="px-2.5 py-1 text-right">{point.network_sent_per_second != null ? formatSpeed(point.network_sent_per_second) : '-'}</td>
 						</tr>
 					{/each}
 				</tbody>
 			</table>
 		</div>
 	{:else}
+		<p class="mb-2 text-xs text-ink-faint">
+			Network counts all traffic, including SFTP, zip downloads and S3 storage. In Docker it covers ZuluDrive's container only; without Docker it
+			covers the whole machine.
+		</p>
 		<div class="grid grid-cols-1 gap-3 lg:grid-cols-2">
 			{#each charts as chart (chart.title)}
 				<LineChart
@@ -258,6 +294,7 @@
 					formatValue={chart.format}
 					formatTime={formatClockTime}
 					headline={chart.headline}
+					minimumMax={chart.minimumMax}
 				/>
 			{/each}
 		</div>

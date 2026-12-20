@@ -158,13 +158,23 @@ pub async fn list_children<'e, E: AnyExecutor<'e>>(
 pub async fn list_trashed<'e, E: AnyExecutor<'e>>(executor: E, owner_user_id: &str) -> sqlx::Result<Vec<Node>> {
     let sql = format!(
         "SELECT {NODE_COLUMNS} FROM nodes n \
-         WHERE (n.owner_user_id = $1 OR n.owner_group_id IN (SELECT group_id FROM group_members WHERE user_id = $2)) \
-         AND n.trashed_at IS NOT NULL \
+         WHERE n.owner_user_id = $1 AND n.trashed_at IS NOT NULL \
          ORDER BY n.trashed_at DESC"
     );
     sqlx::query_as::<_, Node>(&sql)
         .bind(owner_user_id)
-        .bind(owner_user_id)
+        .fetch_all(executor)
+        .await
+}
+
+pub async fn list_group_trashed<'e, E: AnyExecutor<'e>>(executor: E, group_id: &str) -> sqlx::Result<Vec<Node>> {
+    let sql = format!(
+        "SELECT {NODE_COLUMNS} FROM nodes n \
+         WHERE n.owner_group_id = $1 AND n.trashed_at IS NOT NULL \
+         ORDER BY n.trashed_at DESC"
+    );
+    sqlx::query_as::<_, Node>(&sql)
+        .bind(group_id)
         .fetch_all(executor)
         .await
 }
@@ -182,16 +192,18 @@ pub async fn list_expired_trash<'e, E: AnyExecutor<'e>>(
     expiry: &TrashExpiry<'_>,
 ) -> sqlx::Result<Vec<String>> {
     let user_days = kind.json_integer("p.value", "trash_retention_days");
+    let chosen_days = format!("COALESCE({user_days}, g.trash_retention_days)");
     let sql = format!(
         "SELECT id FROM ( \
              SELECT n.id, n.trashed_at, \
                  CASE \
-                     WHEN {user_days} IS NULL THEN $1 \
-                     WHEN $1 IS NULL OR {user_days} < $1 THEN {user_days} \
+                     WHEN {chosen_days} IS NULL THEN $1 \
+                     WHEN $1 IS NULL OR {chosen_days} < $1 THEN {chosen_days} \
                      ELSE $1 \
                  END AS retention_days \
              FROM nodes n \
              LEFT JOIN user_preferences p ON p.user_id = n.owner_user_id AND p.key = $2 \
+             LEFT JOIN user_groups g ON g.id = n.owner_group_id \
              WHERE n.trashed_at IS NOT NULL \
          ) trashed WHERE retention_days IS NOT NULL AND trashed_at < $3 - retention_days * 86400 LIMIT $4"
     );

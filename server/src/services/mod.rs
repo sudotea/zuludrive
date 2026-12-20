@@ -7,6 +7,7 @@ pub mod comments;
 pub mod content_index;
 pub mod files;
 pub mod first_run;
+pub mod group_trash;
 pub mod groups;
 pub mod invites;
 pub mod live_rooms;

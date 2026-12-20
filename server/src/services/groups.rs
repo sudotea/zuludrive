@@ -66,6 +66,7 @@ pub struct GroupView {
     pub icon: String,
     pub color: String,
     pub description: String,
+    pub trash_retention_days: Option<i64>,
 }
 
 #[derive(Debug, Serialize, utoipa::ToSchema)]
@@ -90,6 +91,7 @@ impl From<GroupSummary> for GroupView {
             icon: summary.icon,
             color: summary.color,
             description: summary.description,
+            trash_retention_days: summary.trash_retention_days,
         }
     }
 }
@@ -120,7 +122,7 @@ fn validate_group_name(name: &str) -> AppResult<String> {
     Ok(trimmed.to_string())
 }
 
-async fn require_role(database: &Database, user: &User, group_id: &str, needs_manager: bool) -> AppResult<String> {
+pub async fn require_role(database: &Database, user: &User, group_id: &str, needs_manager: bool) -> AppResult<String> {
     if !is_valid_id(group_id) {
         return Err(AppError::NotFound);
     }
@@ -133,7 +135,7 @@ async fn require_role(database: &Database, user: &User, group_id: &str, needs_ma
     Ok(role)
 }
 
-async fn find_group_view(database: &Database, user: &User, group_id: &str) -> AppResult<GroupView> {
+pub async fn find_group_view(database: &Database, user: &User, group_id: &str) -> AppResult<GroupView> {
     groups::list_for_user(&database.writer, &user.id)
         .await?
         .into_iter()
@@ -202,7 +204,7 @@ pub async fn delete(database: &Database, user: &User, group_id: &str) -> AppResu
     require_role(database, user, group_id, true).await?;
     if groups::owns_nodes(&database.reader, group_id).await? {
         return Err(AppError::Conflict(
-            "This group still owns files. Move or delete them first.".to_string(),
+            "This group still owns files. Move or delete them and empty the group's trash first.".to_string(),
         ));
     }
     groups::delete(&database.writer, group_id).await?;

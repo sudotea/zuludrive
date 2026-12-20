@@ -72,7 +72,7 @@ Full documentation: [sudotea.github.io/zuludrive](https://sudotea.github.io/zulu
 
 - Links with a password, expiry date, download limit, view-only mode or upload-only file requests
 - Share with people and groups as viewer, commenter or editor; the owner is always listed
-- Group folders with their own storage quota
+- Group folders with their own storage quota and trash
 
 ### Search
 

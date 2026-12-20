@@ -29,6 +29,8 @@ The admin panel can turn off public links, require a password on every link, and
 
 Groups have their own folders with their own storage quota. Every member sees them under Groups in the sidebar. Group managers add and remove members.
 
+Files deleted from a group go to that group's own trash, not to anyone's personal trash. Open it from the group folder header. Every member can see and restore deleted files; only managers can delete them forever, empty the trash or choose how long it keeps files.
+
 ## Password protected items
 
 Owners can protect a file or folder with a password. Anyone opening it, including the owner, must enter the password. It then stays unlocked for an hour. The password locks access; it does not encrypt the file.

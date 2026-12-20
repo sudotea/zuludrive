@@ -18,7 +18,8 @@
 	import IconDownload from '~icons/ph/download-simple';
 	import { site } from '$lib/stores/site.svelte';
 	import { preferences } from '$lib/stores/preferences.svelte';
-	import { INPUT_CLASS } from '$lib/components/ui/input-styles';
+	import { retentionHint } from '$lib/files/trash-retention';
+	import TrashRetentionSelect from '$lib/components/storage/TrashRetentionSelect.svelte';
 	import Skeleton from '$lib/components/ui/Skeleton.svelte';
 	import { storageParts } from '$lib/files/categories';
 	import StorageTypeBar from '$lib/components/storage/StorageTypeBar.svelte';
@@ -81,24 +82,6 @@
 	function shareOfUsed(bytes: number): string {
 		if (!details || details.used_bytes === 0) return '0%';
 		return `${Math.round((bytes / details.used_bytes) * 100)}%`;
-	}
-
-	const TRASH_RETENTION_CHOICES = [1, 7, 14, 30, 60, 90];
-
-	const daysLabel = (days: number) => `${days} ${days === 1 ? 'day' : 'days'}`;
-	const serverRetention = $derived(site.trashRetentionDays);
-	const trashChoices = $derived(
-		TRASH_RETENTION_CHOICES.filter((days) => serverRetention === null || days <= serverRetention)
-	);
-	const trashRetentionHint = $derived(
-		serverRetention === null
-			? 'Items in the trash are deleted forever after this long'
-			: `Items in the trash are deleted forever after this long. This server keeps them at most ${daysLabel(serverRetention)}.`
-	);
-
-	function handleTrashRetentionChange(event: Event) {
-		const value = (event.currentTarget as HTMLSelectElement).value;
-		preferences.update({ trash_retention_days: value === 'server' ? null : Number(value) });
 	}
 
 	async function handleEmptyTrash() {
@@ -189,20 +172,11 @@
 	{/if}
 
 	<SettingsGroup>
-		<SettingsRow label="Empty trash automatically" hint={trashRetentionHint}>
-			<select
-				value={preferences.current.trash_retention_days === null || preferences.current.trash_retention_days === undefined
-					? 'server'
-					: String(preferences.current.trash_retention_days)}
-				class="{INPUT_CLASS} w-auto"
-				aria-label="Empty trash automatically"
-				onchange={handleTrashRetentionChange}
-			>
-				<option value="server">{serverRetention === null ? 'Never' : `After ${daysLabel(serverRetention)} (server setting)`}</option>
-				{#each trashChoices as days (days)}
-					<option value={String(days)}>After {daysLabel(days)}</option>
-				{/each}
-			</select>
+		<SettingsRow label="Empty trash automatically" hint={retentionHint(site.trashRetentionDays)}>
+			<TrashRetentionSelect
+				days={preferences.current.trash_retention_days ?? null}
+				onselect={(days) => preferences.update({ trash_retention_days: days })}
+			/>
 		</SettingsRow>
 		<SettingsRow
 			label="Empty trash"

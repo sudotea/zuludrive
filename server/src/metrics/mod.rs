@@ -1,4 +1,5 @@
 pub mod middleware;
+pub mod network;
 pub mod process;
 pub mod sampler;
 
@@ -8,6 +9,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use serde::Serialize;
 
 use crate::clock::now_unix;
+use crate::metrics::network::NetworkTraffic;
 
 const SECONDS_PER_MINUTE: i64 = 60;
 const KEPT_MINUTES: usize = 24 * 60;
@@ -24,6 +26,9 @@ struct MinuteBucket {
     cpu_percent_total: f64,
     cpu_samples: u32,
     memory_bytes_max: u64,
+    network_received_bytes: u64,
+    network_sent_bytes: u64,
+    network_seconds: f64,
 }
 
 pub struct CompletedRequest {
@@ -44,6 +49,10 @@ pub struct SeriesPoint {
     pub bytes_sent: u64,
     pub cpu_percent: Option<f64>,
     pub memory_bytes: Option<u64>,
+    pub network_received_bytes: u64,
+    pub network_sent_bytes: u64,
+    pub network_received_per_second: Option<f64>,
+    pub network_sent_per_second: Option<f64>,
 }
 
 pub struct Metrics {
@@ -109,6 +118,14 @@ impl Metrics {
         });
     }
 
+    pub fn record_network(&self, traffic: NetworkTraffic) {
+        self.with_current_bucket(|bucket| {
+            bucket.network_received_bytes += traffic.received_bytes;
+            bucket.network_sent_bytes += traffic.sent_bytes;
+            bucket.network_seconds += traffic.seconds;
+        });
+    }
+
     pub fn series(&self, minutes_per_point: i64, point_count: i64) -> Vec<SeriesPoint> {
         let buckets = self.buckets.lock().expect("metrics lock poisoned").clone();
         let current_minute = now_unix() / SECONDS_PER_MINUTE;
@@ -133,6 +150,10 @@ fn summarize(started_at: i64, buckets: &[&MinuteBucket]) -> SeriesPoint {
     let latency_total: u64 = buckets.iter().map(|bucket| bucket.latency_total_ms).sum();
     let cpu_samples: u32 = buckets.iter().map(|bucket| bucket.cpu_samples).sum();
     let cpu_total: f64 = buckets.iter().map(|bucket| bucket.cpu_percent_total).sum();
+    let network_received_bytes: u64 = buckets.iter().map(|bucket| bucket.network_received_bytes).sum();
+    let network_sent_bytes: u64 = buckets.iter().map(|bucket| bucket.network_sent_bytes).sum();
+    let network_seconds: f64 = buckets.iter().map(|bucket| bucket.network_seconds).sum();
+    let per_second = |bytes: u64| (network_seconds > 0.0).then(|| bytes as f64 / network_seconds);
     let memory_max = buckets.iter().map(|bucket| bucket.memory_bytes_max).max().unwrap_or(0);
 
     SeriesPoint {
@@ -145,6 +166,10 @@ fn summarize(started_at: i64, buckets: &[&MinuteBucket]) -> SeriesPoint {
         bytes_sent: buckets.iter().map(|bucket| bucket.bytes_sent).sum(),
         cpu_percent: (cpu_samples > 0).then(|| cpu_total / cpu_samples as f64),
         memory_bytes: (memory_max > 0).then_some(memory_max),
+        network_received_bytes,
+        network_sent_bytes,
+        network_received_per_second: per_second(network_received_bytes),
+        network_sent_per_second: per_second(network_sent_bytes),
     }
 }
 
@@ -180,5 +205,20 @@ mod tests {
         assert_eq!(latest.cpu_percent, Some(12.0));
         assert_eq!(latest.memory_bytes, Some(1024));
         assert_eq!(series[0].requests, 0);
+        assert_eq!(latest.network_sent_per_second, None);
+    }
+
+    #[test]
+    fn network_speed_is_averaged_over_the_sampled_time() {
+        let metrics = Metrics::default();
+        for sent_bytes in [3000, 1000] {
+            metrics.record_network(NetworkTraffic { received_bytes: 600, sent_bytes, seconds: 10.0 });
+        }
+
+        let series = metrics.series(5, 12);
+        let total_sent: u64 = series.iter().map(|point| point.network_sent_bytes).sum();
+        let latest = series.iter().rev().find(|point| point.network_sent_per_second.is_some()).unwrap();
+        assert_eq!(total_sent, 4000);
+        assert_eq!(latest.network_received_per_second, Some(60.0));
     }
 }

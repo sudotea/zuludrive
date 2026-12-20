@@ -30,6 +30,10 @@ export function groupSettingsHref(groupId: string): string {
 	return `${groupFilesHref(groupId)}/settings`;
 }
 
+export function groupTrashHref(groupId: string): string {
+	return `${groupFilesHref(groupId)}/trash`;
+}
+
 type ChildrenPage = {
 	items: NodeView[];
 	next_cursor: string | null;
@@ -152,6 +156,10 @@ export function restoreNode(nodeId: string): Promise<NodeView> {
 
 export function fetchTrash(): Promise<NodeView[]> {
 	return apiRequest<NodeView[]>('/trash');
+}
+
+export function fetchGroupTrash(groupId: string): Promise<NodeView[]> {
+	return apiRequest<NodeView[]>(`/groups/${encodeURIComponent(groupId)}/trash`);
 }
 
 export function fetchRecent(): Promise<NodeView[]> {

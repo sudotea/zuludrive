@@ -14,6 +14,7 @@ mod comments;
 mod encrypted_folders;
 pub mod files;
 mod groups;
+mod group_trash;
 mod events;
 mod health;
 mod invites;
@@ -201,6 +202,8 @@ pub fn router(state: AppState) -> Router {
             "/groups/{group_id}",
             patch(groups::update).delete(groups::delete),
         )
+        .route("/groups/{group_id}/trash", get(group_trash::list).delete(group_trash::empty))
+        .route("/groups/{group_id}/trash/settings", put(group_trash::save_settings))
         .route(
             "/groups/{group_id}/members",
             get(groups::members).post(groups::add_member),

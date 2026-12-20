@@ -3,11 +3,21 @@
 	import IconRotateCcw from '~icons/ph/arrow-counter-clockwise';
 	import IconTrash from '~icons/ph/trash';
 	import IconTrashEmpty from '~icons/ph/trash-duotone';
-	import { ApiError, errorMessage } from '$lib/api/client';
-	import { deleteNodePermanently, fetchTrash, restoreNode, type NodeView } from '$lib/api/nodes';
+	import { errorMessage } from '$lib/api/client';
+	import { emptyTrash as emptyPersonalTrash } from '$lib/api/me';
+	import {
+		deleteNodePermanently,
+		fetchGroupTrash,
+		fetchTrash,
+		groupFilesHref,
+		restoreNode,
+		type NodeView
+	} from '$lib/api/nodes';
+	import { emptyGroupTrash, type Group } from '$lib/api/people';
 	import { formatBytes, formatTimestamp, pluralizeItems } from '$lib/format';
 	import { storage } from '$lib/stores/storage.svelte';
 	import { toasts } from '$lib/stores/toasts.svelte';
+	import GroupBadge from '$lib/components/groups/GroupBadge.svelte';
 	import Button from '$lib/components/ui/Button.svelte';
 	import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
 	import EmptyState from '$lib/components/ui/EmptyState.svelte';
@@ -16,6 +26,15 @@
 	import ItemsSkeleton from './ItemsSkeleton.svelte';
 
 	type ConfirmState = { mode: 'delete'; node: NodeView } | { mode: 'empty' };
+
+	let { group = null }: { group?: Group | null } = $props();
+
+	const canErase = $derived(group === null || group.role === 'manager');
+	const emptyMessage = $derived(
+		group
+			? `Everything in the trash of ${group.name} will be deleted forever, for every member. This cannot be undone.`
+			: 'Everything in your trash will be deleted forever. This cannot be undone. Group files are not affected.'
+	);
 
 	let items = $state<NodeView[]>([]);
 	let isLoading = $state(true);
@@ -26,7 +45,7 @@
 		isLoading = true;
 		loadError = '';
 		try {
-			items = await fetchTrash();
+			items = group ? await fetchGroupTrash(group.id) : await fetchTrash();
 		} catch (error) {
 			loadError = errorMessage(error);
 		} finally {
@@ -62,20 +81,11 @@
 	}
 
 	async function emptyTrash() {
-		let deletedCount = 0;
-		for (const item of items) {
-			try {
-				await deleteNodePermanently(item.id);
-				deletedCount += 1;
-			} catch (error) {
-				const alreadyGone = error instanceof ApiError && error.status === 404;
-				if (!alreadyGone) {
-					toasts.show(errorMessage(error), 'error');
-				}
-			}
-		}
-		if (deletedCount > 0) {
-			toasts.show(`Deleted ${pluralizeItems(deletedCount)} forever`);
+		try {
+			const result = group ? await emptyGroupTrash(group.id) : await emptyPersonalTrash();
+			toasts.show(`Deleted ${pluralizeItems(result.deleted)} forever`);
+		} catch (error) {
+			toasts.show(errorMessage(error), 'error');
 		}
 		refresh();
 	}
@@ -98,16 +108,25 @@
 			<a href="/" class="shrink-0 rounded-sm px-1 py-0.5 font-mono text-[13px] font-semibold tracking-tighter text-ink-muted hover:bg-subtle hover:text-ink">
 				Z:<span class="text-accent">//</span>
 			</a>
+			{#if group}
+				<a href={groupFilesHref(group.id)} class="flex min-w-0 items-center gap-1.5 hover:underline">
+					<span class="[&>span]:size-5 [&>span]:rounded-sm"><GroupBadge icon={group.icon} color={group.color} /></span>
+					<span class="truncate text-[13px] text-ink-muted" translate="no">{group.name}</span>
+				</a>
+				<span class="text-ink-faint/70" aria-hidden="true">/</span>
+			{/if}
 			<IconTrashEmpty class="size-4 shrink-0 text-accent" />
 			<h1 class="truncate text-[15px] font-semibold tracking-tight">Trash</h1>
 			<span class="hidden truncate text-xs text-ink-faint lg:inline">
-				Items stay here until you restore or delete them
+				{canErase ? 'Items stay here until you restore or delete them' : 'You can restore items. Only managers can delete them forever'}
 			</span>
 		</div>
-		<Button onclick={() => (confirmation = { mode: 'empty' })} disabled={items.length === 0}>
-			<IconTrash class="size-4" />
-			<span class="hidden sm:inline">Empty trash</span>
-		</Button>
+		{#if canErase}
+			<Button onclick={() => (confirmation = { mode: 'empty' })} disabled={items.length === 0}>
+				<IconTrash class="size-4" />
+				<span class="hidden sm:inline">Empty trash</span>
+			</Button>
+		{/if}
 	</div>
 
 	<div class="min-h-0 flex-1 overflow-y-auto px-2 pb-24 sm:px-3">
@@ -161,16 +180,18 @@
 								<IconRotateCcw class="size-4" />
 								<span class="hidden sm:inline">Restore</span>
 							</Button>
-							<Button
-								variant="ghost"
-								class="hover:bg-danger-soft hover:text-danger"
-								onclick={() => (confirmation = { mode: 'delete', node: item })}
-								aria-label="Delete {item.name} forever"
-								title="Delete forever"
-							>
-								<IconTrash class="size-4" />
-								<span class="hidden sm:inline">Delete</span>
-							</Button>
+							{#if canErase}
+								<Button
+									variant="ghost"
+									class="hover:bg-danger-soft hover:text-danger"
+									onclick={() => (confirmation = { mode: 'delete', node: item })}
+									aria-label="Delete {item.name} forever"
+									title="Delete forever"
+								>
+									<IconTrash class="size-4" />
+									<span class="hidden sm:inline">Delete</span>
+								</Button>
+							{/if}
 						</span>
 					</li>
 				{/each}
@@ -184,7 +205,7 @@
 	title={confirmation?.mode === 'empty' ? 'Empty trash' : 'Delete forever'}
 	message={confirmation?.mode === 'delete'
 		? `"${confirmation.node.name}" will be deleted forever. This cannot be undone.`
-		: 'Everything in the trash will be deleted forever. This cannot be undone.'}
+		: emptyMessage}
 	confirmLabel="Delete forever"
 	danger
 	onconfirm={confirmAction}

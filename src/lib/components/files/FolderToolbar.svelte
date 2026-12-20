@@ -1,6 +1,7 @@
 <script lang="ts">
-	import { folderHref, groupFilesHref, groupRootId, groupSettingsHref, ROOT_ID, type Breadcrumb, type GroupSpace, type NodeView } from '$lib/api/nodes';
+	import { folderHref, groupFilesHref, groupRootId, groupSettingsHref, groupTrashHref, ROOT_ID, type Breadcrumb, type GroupSpace, type NodeView } from '$lib/api/nodes';
 	import IconGear from '~icons/ph/gear';
+	import IconTrash from '~icons/ph/trash';
 	import { formatBytes } from '$lib/format';
 	import GroupBadge from '$lib/components/groups/GroupBadge.svelte';
 	import { handleFolderDrop } from '$lib/files/drop-actions';
@@ -114,6 +115,14 @@
 		<span class="hidden font-mono text-[11px] text-ink-faint tabular-nums md:inline" title="Group storage">
 			{formatBytes(group.used_bytes)}{group.quota_bytes !== null ? ` of ${formatBytes(group.quota_bytes)}` : ''}
 		</span>
+		<a
+			href={groupTrashHref(group.id)}
+			class="rounded-md p-1.5 text-ink-muted hover:bg-subtle hover:text-ink"
+			aria-label="Group trash"
+			title="Group trash"
+		>
+			<IconTrash class="size-4" />
+		</a>
 		<a
 			href={groupSettingsHref(group.id)}
 			class="rounded-md p-1.5 text-ink-muted hover:bg-subtle hover:text-ink"
