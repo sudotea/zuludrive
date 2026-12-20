@@ -2390,6 +2390,107 @@
         }
       }
     },
+    "/api/v1/groups/{group_id}/trash": {
+      "get": {
+        "tags": [
+          "groups"
+        ],
+        "operationId": "group_trash_list",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NodeView"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "groups"
+        ],
+        "operationId": "group_trash_empty",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmptiedGroupTrash"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/groups/{group_id}/trash/settings": {
+      "put": {
+        "tags": [
+          "groups"
+        ],
+        "operationId": "group_trash_save_settings",
+        "parameters": [
+          {
+            "name": "group_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupTrashSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/invites/accept": {
       "post": {
         "tags": [
@@ -7013,6 +7114,18 @@
           "comfortable"
         ]
       },
+      "EmptiedGroupTrash": {
+        "type": "object",
+        "required": [
+          "deleted"
+        ],
+        "properties": {
+          "deleted": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
       "EmptiedTrash": {
         "type": "object",
         "required": [
@@ -7452,6 +7565,18 @@
           }
         }
       },
+      "GroupTrashSettings": {
+        "type": "object",
+        "properties": {
+          "retention_days": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          }
+        }
+      },
       "GroupView": {
         "type": "object",
         "required": [
@@ -7490,6 +7615,13 @@
           },
           "role": {
             "$ref": "#/components/schemas/MemberRole"
+          },
+          "trash_retention_days": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
           }
         }
       },
@@ -9449,7 +9581,9 @@
           "server_errors",
           "max_latency_ms",
           "bytes_received",
-          "bytes_sent"
+          "bytes_sent",
+          "network_received_bytes",
+          "network_sent_bytes"
         ],
         "properties": {
           "average_latency_ms": {
@@ -9488,6 +9622,30 @@
             ],
             "format": "int64",
             "minimum": 0
+          },
+          "network_received_bytes": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "network_received_per_second": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "network_sent_bytes": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "network_sent_per_second": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
           },
           "requests": {
             "type": "integer",

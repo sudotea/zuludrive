@@ -1012,6 +1012,38 @@ export interface paths {
         patch: operations["groups_set_member_role"];
         trace?: never;
     };
+    "/api/v1/groups/{group_id}/trash": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["group_trash_list"];
+        put?: never;
+        post?: never;
+        delete: operations["group_trash_empty"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/groups/{group_id}/trash/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["group_trash_save_settings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/invites/accept": {
         parameters: {
             query?: never;
@@ -2851,6 +2883,9 @@ export interface components {
         DefaultView: "grid" | "list";
         /** @enum {string} */
         Density: "compact" | "comfortable";
+        EmptiedGroupTrash: {
+            deleted: number;
+        };
         EmptiedTrash: {
             deleted: number;
         };
@@ -2967,6 +3002,10 @@ export interface components {
             /** Format: int64 */
             used_bytes: number;
         };
+        GroupTrashSettings: {
+            /** Format: int64 */
+            retention_days?: number | null;
+        };
         GroupView: {
             color: string;
             /** Format: int64 */
@@ -2978,6 +3017,8 @@ export interface components {
             member_count: number;
             name: string;
             role: components["schemas"]["MemberRole"];
+            /** Format: int64 */
+            trash_retention_days?: number | null;
         };
         GuestCommentInput: {
             anchor?: null | components["schemas"]["CommentAnchor"];
@@ -3489,6 +3530,14 @@ export interface components {
             max_latency_ms: number;
             /** Format: int64 */
             memory_bytes?: number | null;
+            /** Format: int64 */
+            network_received_bytes: number;
+            /** Format: double */
+            network_received_per_second?: number | null;
+            /** Format: int64 */
+            network_sent_bytes: number;
+            /** Format: double */
+            network_sent_per_second?: number | null;
             /** Format: int64 */
             requests: number;
             /** Format: int64 */
@@ -5740,6 +5789,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MemberView"][];
+                };
+            };
+        };
+    };
+    group_trash_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeView"][];
+                };
+            };
+        };
+    };
+    group_trash_empty: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmptiedGroupTrash"];
+                };
+            };
+        };
+    };
+    group_trash_save_settings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GroupTrashSettings"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupView"];
                 };
             };
         };
